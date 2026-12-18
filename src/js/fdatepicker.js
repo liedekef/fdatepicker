@@ -1171,20 +1171,41 @@ class FDatepicker {
         }
         
         // Horizontal: align with input's left edge, relative to the document
-        left = inputLeft;
+        let right;
+        const isRtl = getComputedStyle(this.input).direction === 'rtl';
+
+        if (isRtl) {
+            right = `${window.innerWidth - inputBounds.right}px`;
+            left = 'auto';
+        } else {
+            left = inputLeft;
+            right = 'auto';
+        }
 
         // Basic bounds checking - keep on screen
         // Ensure the popup doesn't go off the left or right edge of the viewport
         const popupWidth = 320; // Assuming a standard width, adjust if needed
-        if (left < 10) left = 10;
-        if (left > window.innerWidth - popupWidth) left = window.innerWidth - popupWidth;
+        if (!isRtl) {
+            if (left < 10) left = 10;
+            if (left > window.innerWidth - popupWidth) left = window.innerWidth - popupWidth;
+        }
 
         // Ensure the popup doesn't go off the top of the document
         if (top < 10) top = 10;
 
         // Apply position using document coordinates
         this.popup.style.top = `${top}px`;
-        this.popup.style.left = `${left}px`;
+        this.popup.style.left = typeof left === 'number' ? `${left}px` : left;
+        this.popup.style.right = right;
+
+        // RTL: ensure the popup doesn't go off the left edge of the viewport
+        if (isRtl) {
+            const dr = this.popup.getBoundingClientRect();
+            if (dr.left < 0) {
+                this.popup.style.left = '10px';
+                this.popup.style.right = 'auto';
+            }
+        }
     }
 
     close() {
